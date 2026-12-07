@@ -1,0 +1,23 @@
+{
+  "name": "@kadashi/posthog",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Analytics + error tracking (PostHog) p/ api (node). Client-side web usa @posthog/next",
+  "exports": {
+    "./node": "./src/node.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "posthog-node": "^6.8.1"
+  },
+  "devDependencies": {
+    "@kadashi/config": "workspace:*",
+    "@types/node": "^22.10.0",
+    "eslint": "^9.39.2",
+    "typescript": "^5.9.0"
+  }
+}

@@ -1,0 +1,677 @@
+<title>Kagashi — Design System</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- Direção: doc de design system (shadcn/zinc, Inter). Mesmos tokens do prototype.html.
+     Estados renderizados estaticamente lado-a-lado. Light default + dark via prefers/toggle. -->
+<style>
+:root {
+  --bg: #fafafa; --surface: #ffffff; --sidebar: #fcfcfc;
+  --fg: #18181b; --muted-fg: #71717a; --faint-fg: #a1a1aa;
+  --border: #e4e4e7; --muted: #f4f4f5; --accent: #18181b; --accent-fg: #fafafa;
+  --ring: #a1a1aa; --radius: 8px;
+  --green-fg: #166534; --green-bg: #dcfce7;
+  --amber-fg: #92400e; --amber-bg: #fef3c7;
+  --red-fg: #991b1b; --red-bg: #fee2e2;
+  --code-bg: #18181b; --code-fg: #e4e4e7;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #09090b; --surface: #101012; --sidebar: #0c0c0e;
+    --fg: #fafafa; --muted-fg: #a1a1aa; --faint-fg: #71717a;
+    --border: #27272a; --muted: #1c1c1f; --accent: #fafafa; --accent-fg: #18181b;
+    --ring: #52525b;
+    --green-fg: #86efac; --green-bg: #052e16;
+    --amber-fg: #fcd34d; --amber-bg: #451a03;
+    --red-fg: #fca5a5; --red-bg: #450a0a;
+    --code-bg: #18181b; --code-fg: #e4e4e7;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #09090b; --surface: #101012; --sidebar: #0c0c0e;
+  --fg: #fafafa; --muted-fg: #a1a1aa; --faint-fg: #71717a;
+  --border: #27272a; --muted: #1c1c1f; --accent: #fafafa; --accent-fg: #18181b;
+  --ring: #52525b;
+  --green-fg: #86efac; --green-bg: #052e16;
+  --amber-fg: #fcd34d; --amber-bg: #451a03;
+  --red-fg: #fca5a5; --red-bg: #450a0a;
+  --code-bg: #18181b; --code-fg: #e4e4e7;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding: 40px max(16px, env(safe-area-inset-right, 0px)) 80px max(16px, env(safe-area-inset-left, 0px));
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.mono { font-family: ui-monospace, "JetBrains Mono", Menlo, monospace; }
+
+.wrap { max-width: 980px; margin: 0 auto; }
+
+/* doc chrome */
+header.top { padding-block: 0 28px; }
+header.top h1 { font-size: 26px; letter-spacing: -0.02em; font-weight: 650; margin: 0 0 4px; }
+header.top p { color: var(--muted-fg); margin: 0; max-width: 62ch; }
+nav.toc { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); margin: 0 -4px; padding: 10px 4px; display: flex; gap: 4px 14px; flex-wrap: wrap; }
+nav.toc a { color: var(--muted-fg); text-decoration: none; font-size: 12.5px; padding: 2px 4px; border-radius: 5px; white-space: nowrap; }
+nav.toc a:hover { color: var(--fg); background: var(--muted); }
+nav.toc a:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+
+section { margin-top: 44px; scroll-margin-top: 70px; }
+section > h2 {
+  font-size: 18px; font-weight: 600; letter-spacing: -0.01em;
+  border-bottom: 1px solid var(--border); padding-bottom: 8px; margin: 0 0 6px; text-wrap: balance;
+}
+section > p.note { color: var(--muted-fg); margin: 8px 0 16px; max-width: 65ch; }
+.spec { margin: 12px 0 18px; display: grid; gap: 6px; font-size: 12.5px; color: var(--muted-fg); }
+.spec code { color: var(--fg); }
+
+.grid2 { display: flex; gap: 16px; flex-wrap: wrap; }
+.row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 16px; border: 1px dashed var(--border); border-radius: var(--radius); margin-bottom: 12px; }
+.demo-label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint-fg); flex: none; min-width: 92px; }
+
+/* tokens */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 12px 0 26px; }
+.sw { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+.sw .chipbox { height: 56px; border-bottom: 1px solid var(--border); }
+.sw .meta { padding: 8px 10px; font-size: 11.5px; }
+.sw .meta b { display: block; font-weight: 550; font-size: 12px; }
+.sw .meta span { color: var(--muted-fg); font-family: ui-monospace, Menlo, monospace; font-size: 10.5px; }
+.sw:hover .meta span { text-decoration: underline; cursor: pointer; }
+
+/* type scale */
+.type-scale > div { padding: 14px 0; border-bottom: 1px dashed var(--border); }
+.type-scale .lbl { font-size: 11px; color: var(--faint-fg); letter-spacing: .05em; text-transform: uppercase; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent;
+  border-radius: var(--radius); padding: 7px 14px; font-size: 13px; font-weight: 500;
+  transition: background .12s, border-color .12s, opacity .12s;
+}
+.btn svg { flex: none; }
+.btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.btn-primary { background: var(--accent); color: var(--accent-fg); }
+.btn-primary:hover { opacity: .88; }
+.btn-primary:active { opacity: .78; transform: translateY(0.5px); }
+.btn-secondary { background: var(--surface); border-color: var(--border); color: var(--fg); }
+.btn-secondary:hover { background: var(--muted); }
+.btn-secondary:active { background: var(--muted); opacity: .8; }
+.btn-ghost { background: transparent; color: var(--muted-fg); }
+.btn-ghost:hover { background: var(--muted); color: var(--fg); }
+.btn-destructive { background: transparent; color: var(--red-fg); border-color: var(--border); }
+.btn-destructive:hover { background: var(--red-bg); border-color: transparent; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+.btn.loading svg { animation: spin 1s linear infinite; }
+.btn.loading { color: transparent; }
+.btn.loading { position: relative; }
+.btn.loading .spinwrap { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted-fg); }
+.btn.loading .spinwrap svg { opacity: 1; }
+.btn-primary.loading .spinwrap { color: var(--accent-fg); }
+@keyframes spin { to { transform: rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) { .btn.loading svg { animation: none } }
+.btn-sm { padding: 4px 10px; font-size: 12px; border-radius: 7px; }
+.icon-btn {
+  width: 30px; height: 30px; padding: 0; border: 0; border-radius: 6px;
+  background: transparent; color: var(--muted-fg); display: grid; place-items: center;
+}
+.icon-btn:hover { background: var(--muted); color: var(--fg); }
+.icon-btn.is-bordered { border: 1px solid var(--border); background: var(--surface); }
+.icon-btn:disabled { opacity: .4; pointer-events: none; }
+
+/* ---------- inputs ---------- */
+.field { display: flex; flex-direction: column; gap: 6px; max-width: 340px; margin-bottom: 16px; }
+.field label { font-size: 13px; font-weight: 500; }
+.field .hint { font-size: 11.5px; color: var(--faint-fg); }
+.input, textarea.input, select.input {
+  width: 100%; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); padding: 8px 12px; font-size: 13.5px; color: var(--fg); outline: none;
+}
+.input::placeholder { color: var(--faint-fg); }
+.input:hover { border-color: var(--ring); }
+.input:focus { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 28%, transparent); }
+.input:disabled { background: var(--muted); opacity: .6; pointer-events: none; }
+.input.is-error { border-color: var(--red-fg); }
+.input.is-error:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--red-fg) 25%, transparent); }
+.err-msg { font-size: 11.5px; color: var(--red-fg); display: flex; gap: 5px; align-items: center; }
+textarea.input { resize: vertical; min-height: 70px; }
+.fieldset-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 20px; }
+
+/* select */
+select.input {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center;
+  padding-right: 30px;
+}
+
+/* ---------- checkbox / radio / switch ---------- */
+.check { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; }
+.check input { accent-color: var(--accent); width: 15px; height: 15px; }
+.check input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.switch { position: relative; width: 38px; height: 22px; border-radius: 11px; border: 1px solid var(--border); background: var(--muted); flex: none; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); transition: transform .15s; }
+.switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+.switch[aria-checked="true"]::after { transform: translateX(16px); background: var(--accent-fg); border-color: transparent; }
+@media (prefers-reduced-motion: reduce) { .switch::after { transition: none } }
+.switch:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.switch.is-disabled { opacity: .45; pointer-events: none; }
+
+/* ---------- slider ---------- */
+.pval-row { display: flex; align-items: center; gap: 12px; max-width: 340px; padding-block: 6px; }
+input[type="range"] { flex: 1; accent-color: var(--accent); }
+input[type="range"]:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+input[type="range"]:disabled { opacity: .4; }
+.rval { font-size: 12px; color: var(--muted-fg); font-variant-numeric: tabular-nums; min-width: 28px; text-align: right; }
+
+/* ---------- badges / tags ---------- */
+.tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 5px;
+}
+.tag.ok { color: var(--green-fg); background: var(--green-bg); }
+.tag.warn { color: var(--amber-fg); background: var(--amber-bg); }
+.tag.err { color: var(--red-fg); background: var(--red-bg); }
+.tag.neutral { background: var(--muted); color: var(--muted-fg); border: 1px solid var(--border); }
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; padding: 3px 9px; border-radius: 999px; background: var(--muted); color: var(--muted-fg); border: 1px solid var(--border); }
+.chip.clickable:hover { color: var(--fg); background: color-mix(in srgb, var(--muted) 70%, var(--surface)); }
+
+/* ---------- card ---------- */
+.card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.card + .card { margin-top: 14px; }
+.card .card-head { padding: 12px 16px; font-weight: 550; font-size: 13.5px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+.card .card-body { padding: 14px 16px; color: var(--muted-fg); font-size: 13px; }
+
+/* ---------- collapse ---------- */
+.det { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; max-width: 640px; }
+.det summary { list-style: none; }
+.det summary::-webkit-details-marker { display: none; }
+.det > summary > button.drow {
+  width: 100%; display: flex; align-items: center; gap: 8px; border: 0; background: transparent;
+  padding: 10px 12px; font-size: 13px; font-weight: 500; color: var(--muted-fg); text-align: left;
+}
+.det > summary > button.drow:hover { color: var(--fg); }
+.det[open] .chev { transform: rotate(180deg); }
+.det .chev { margin-left: auto; transition: transform .15s; }
+.det .body { padding: 0 12px 10px; color: var(--muted-fg); font-size: 13px; }
+.det.think > summary > button.drow { color: var(--amber-fg); background: var(--amber-bg); font-weight: 500; }
+.det.think .body { color: var(--amber-fg); background: var(--amber-bg); }
+
+/* ---------- tabs ---------- */
+.tabs { border-bottom: 1px solid var(--border); display: flex; gap: 2px; max-width: 640px; }
+.tab {
+  border: 0; background: transparent; padding: 8px 12px; font-size: 13px; color: var(--muted-fg);
+  border-bottom: 2px solid transparent; margin-bottom: -1px; border-radius: 6px 6px 0 0;
+}
+.tab:hover { color: var(--fg); }
+.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--fg); font-weight: 500; }
+.tab:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.tabbar-note { margin-top: 12px; font-size: 12.5px; color: var(--muted-fg); }
+
+/* ---------- dropdown menu ---------- */
+.menu { width: 240px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.14); padding: 4px; }
+.menu-item {
+  display: flex; gap: 8px; align-items: center; width: 100%; text-align: left;
+  border: 0; background: transparent; border-radius: 6px; padding: 7px 10px; font-size: 13px; color: var(--fg);
+}
+.menu-item:hover { background: var(--muted); }
+.menu-item.danger { color: var(--red-fg); }
+.menu-item small { margin-left: auto; color: var(--faint-fg); }
+.menu-sep { height: 1px; background: var(--border); margin: 4px 0; }
+
+/* ---------- toast ---------- */
+.toast { display: inline-flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.12); padding: 10px 14px; font-size: 13px; }
+.toast .tx { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.toast.ok .tx { background: var(--green-fg); }
+.toast.err .tx { background: var(--red-fg); }
+.toast .btn-close { border: 0; background: transparent; color: var(--muted-fg); padding: 2px; border-radius: 4px; }
+.toast .btn-close:hover { background: var(--muted); color: var(--fg); }
+
+/* ---------- tooltip ---------- */
+.tip { position: relative; display: inline-block; }
+.tip .tipbox {
+  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  background: var(--accent); color: var(--accent-fg); font-size: 11.5px; padding: 4px 9px;
+  border-radius: 6px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .1s;
+}
+.tip:hover .tipbox, .tip:focus-within .tipbox { opacity: 1; }
+
+/* ---------- avatar / skeleton ---------- */
+.avatar {
+  width: 28px; height: 28px; flex: none; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--surface);
+  display: grid; place-items: center; color: var(--muted-fg);
+}
+.skel { display: inline-block; height: 12px; border-radius: 4px; background: linear-gradient(90deg, var(--muted) 25%, color-mix(in srgb, var(--muted) 55%, var(--surface)) 50%, var(--muted) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+@keyframes shimmer { to { background-position: -200% 0 } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none } }
+.skel-row { display: flex; align-items: center; gap: 10px; max-width: 420px; }
+
+/* dialog mock */
+.dlg {
+  width: min(420px, 100%); background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.25); overflow: hidden;
+}
+.dlg-head { display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--border); font-weight: 600; font-size: 14px; }
+.dlg-head .icon-btn { margin-left: auto; }
+.dlg-body { padding: 14px 18px; color: var(--muted-fg); font-size: 13px; }
+.dlg-foot { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+/* code block */
+.codeblock { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; max-width: 640px; background: var(--code-bg); }
+.codeblock .bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; background: rgba(0,0,0,.25); color: #a1a1aa; font-size: 11.5px; font-family: ui-monospace, Menlo, monospace; }
+.codeblock .bar button { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: #a1a1aa; font-size: 11.5px; padding: 3px 6px; border-radius: 5px; }
+.codeblock .bar button:hover { background: rgba(255,255,255,.1); color: #e4e4e7; }
+.codeblock pre { margin: 0; padding: 12px 14px; overflow-x: auto; font-family: ui-monospace, "JetBrains Mono", Menlo, monospace; font-size: 12.5px; line-height: 1.65; color: #e4e4e7; }
+.codeblock .k { color: #93c5fd; } .codeblock .c { color: #71717a; }
+
+/* streaming states */
+.stream-demo { max-width: 640px; display: flex; flex-direction: column; gap: 14px; }
+.streamline { font-size: 13.5px; }
+.caret { display: inline-block; width: 7px; height: 15px; vertical-align: text-bottom; background: var(--fg); border-radius: 1.5px; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .caret { animation: none } }
+.dots { display: inline-flex; gap: 4px; align-items: center; }
+.dots span { width: 5px; height: 5px; border-radius: 50%; background: var(--muted-fg); animation: pulse 1.2s ease-in-out infinite; }
+.dots span:nth-child(2) { animation-delay: .2s } .dots span:nth-child(3) { animation-delay: .4s }
+@keyframes pulse { 50% { opacity: .3 } }
+@media (prefers-reduced-motion: reduce) { .dots span { animation: none } }
+
+/* usage row */
+.usage-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; color: var(--faint-fg); font-size: 11.5px; font-variant-numeric: tabular-nums; border-top: 1px dashed var(--border); padding-top: 10px; max-width: 640px; }
+.usage-row b { color: var(--muted-fg); font-weight: 500; }
+
+/* tokens table */
+.ttable { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.ttable th { text-align: left; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--faint-fg); border-bottom: 1px solid var(--border); padding: 6px 10px; font-weight: 600; }
+.ttable td { border-bottom: 1px dashed var(--border); padding: 7px 10px; font-variant-numeric: tabular-nums; }
+.ttable td:first-child { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; }
+.ttable .r { text-align: right; }
+
+footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--faint-fg); font-size: 11.5px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+.theme-toggle { position: fixed; right: max(14px, env(safe-area-inset-right, 0px)); bottom: max(14px, env(safe-area-inset-bottom, 0px)); z-index: 45; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--muted-fg); display: grid; place-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+.theme-toggle:hover { color: var(--fg); }
+.theme-toggle:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Kagashi — Design System</h1>
+    <p>Tokens, componentes e estados da spec do chat playground. Mesmo vocabulário visual do <span class="mono">prototype.html</span>: zinc neutro, bordas 1px, radius 8px, Inter.</p>
+  </header>
+  <nav class="toc" aria-label="Sumário">
+    <a href="#tokens">Tokens</a>
+    <a href="#typo">Tipografia</a>
+    <a href="#buttons">Botões</a>
+    <a href="#inputs">Inputs</a>
+    <a href="#select">Select</a>
+    <a href="#controls">Checkbox/Switch</a>
+    <a href="#slider">Slider</a>
+    <a href="#badges">Tags &amp; Chips</a>
+    <a href="#card">Card &amp; Collapse</a>
+    <a href="#tabs">Tabs</a>
+    <a href="#menu">Menu</a>
+    <a href="#toast">Toast &amp; Tooltip</a>
+    <a href="#feedback">Loaders</a>
+    <a href="#chat">Específicos de chat</a>
+    <a href="#dialog">Dialog</a>
+    <a href="#code">Code block</a>
+  </nav>
+
+  <!-- TOKENS -->
+  <section id="tokens">
+    <h2>Tokens</h2>
+    <p class="note">Toda cor vem deste conjunto; nenhum literal fora do <span class="mono">:root</span>. Dark espelha a mesma estrutura — nunca “inverte” valores ad hoc. Clique para copiar o hex atual.</p>
+    <div class="swatches" id="swatches"></div>
+    <table class="ttable" aria-label="Tokens não-cor">
+      <thead><tr><th>Token</th><th>Valor</th><th>Uso</th></tr></thead>
+      <tbody>
+        <tr><td>--radius</td><td class="r">8px</td><td>bordas de botões, inputs, cards (popovers usam 10–12px)</td></tr>
+        <tr><td>--border</td><td class="r">1px solid</td><td>separador padrão de superfícies</td></tr>
+        <tr><td>font-size base</td><td class="r">14px</td><td>corpo; 13px em UI densa; 11–12px em meta/badges</td></tr>
+        <tr><td>line-height</td><td class="r">1.5</td><td>corpo; 1.6–1.65 em código e reasoning</td></tr>
+        <tr><td>densidade</td><td class="r">7–10px</td><td>padding vertical de itens de lista e botões</td></tr>
+        <tr><td>numéricos</td><td class="r">tabular-nums</td><td>tokens, custo, latência, TTFT</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- TYPO -->
+  <section id="typo">
+    <h2>Tipografia</h2>
+    <div class="type-scale">
+      <div><span class="lbl">Display · 26/650 · -0.02em</span><div style="font-size:26px;font-weight:650;letter-spacing:-0.02em;margin-top:4px">Kagashi</div></div>
+      <div><span class="lbl">Título de página · 18/600</span><div style="font-size:18px;font-weight:600;margin-top:4px">Design System</div></div>
+      <div><span class="lbl">Corpo · 15/1.5</span><div style="font-size:15px;max-width:60ch;margin-top:4px">Streaming end-to-end com tool calls visíveis na UI e observabilidade de tokens sem gateway pago.</div></div>
+      <div><span class="lbl">Corpo denso · 14/1.5</span><div style="font-size:14px;max-width:60ch;margin-top:4px">Default da aplicação. Mensagens, listas de conversa, parágrafos de resposta.</div></div>
+      <div><span class="lbl">Helper · 12.5/1.4 · muted</span><div style="font-size:12.5px;color:var(--muted-fg);margin-top:4px">Hints de campo, texto de apoio em modais, labels secundárias.</div></div>
+      <div><span class="lbl">Code · mono 12.5/1.65</span><div class="mono" style="font-size:12.5px;margin-top:4px">const ollama = new Ollama({ host: 'https://ollama.com' })</div></div>
+    </div>
+  </section>
+
+  <!-- BUTTONS -->
+  <section id="buttons">
+    <h2>Botões</h2>
+    <p class="note">Variantes: primary (ação principal, max 1 por contexto), secondary, ghost, destructive, icon. Todos os estados renderizados estáticos.</p>
+    <div class="row"><span class="demo-label">Default</span>
+      <button class="btn btn-primary">Enviar <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5m-7 7 7-7 7 7"/></svg></button>
+      <button class="btn btn-secondary">Cancelar</button>
+      <button class="btn btn-ghost">Regenerar</button>
+      <button class="btn btn-destructive">Deletar conversa</button>
+      <button class="icon-btn is-bordered" aria-label="Parâmetros"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button>
+    </div>
+    <div class="row"><span class="demo-label">Hover</span>
+      <button class="btn btn-primary" style="opacity:.88">Enviar</button>
+      <button class="btn btn-secondary" style="background:var(--muted)">Cancelar</button>
+      <button class="btn btn-ghost" style="background:var(--muted);color:var(--fg)">Regenerar</button>
+      <button class="btn btn-destructive" style="background:var(--red-bg);border-color:transparent">Deletar conversa</button>
+      <button class="icon-btn is-bordered" style="background:var(--muted)" aria-label="Parâmetros"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button>
+    </div>
+    <div class="row"><span class="demo-label">Focus</span>
+      <button class="btn btn-primary" style="outline:2px solid var(--ring);outline-offset:2px">Enviar</button>
+      <button class="btn btn-secondary" style="outline:2px solid var(--ring);outline-offset:2px">Cancelar</button>
+      <button class="btn btn-ghost" style="outline:2px solid var(--ring);outline-offset:2px">Regenerar</button>
+      <button class="btn btn-sm btn-secondary" style="outline:2px solid var(--ring);outline-offset:2px">Small</button>
+    </div>
+    <div class="row"><span class="demo-label">Disabled</span>
+      <button class="btn btn-primary" disabled>Enviar</button>
+      <button class="btn btn-secondary" disabled>Cancelar</button>
+      <button class="icon-btn is-bordered" disabled aria-label="Anexar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21 12-8.5 8.5a5 5 0 0 1-7-7L14 5a3 3 0 0 1 4 4L9.5 17.5a1 1 0 0 1-1-1L17 8"/></svg></button>
+    </div>
+    <div class="row"><span class="demo-label">Loading</span>
+      <button class="btn btn-primary loading" aria-disabled="true"><span class="spinwrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg></span>Enviar</button>
+      <button class="btn btn-secondary loading" aria-disabled="true"><span class="spinwrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg></span>Salvar prompt</button>
+    </div>
+    <div class="row"><span class="demo-label">Tamanhos</span>
+      <button class="btn btn-sm btn-primary">Small</button>
+      <button class="btn btn-primary">Medium</button>
+      <button class="btn btn-secondary btn-sm" style="border-radius:999px">Pill</button>
+    </div>
+    <div class="spec"><code>.btn-primary</code> uma ação principal por contexto · <code>.btn-ghost</code> ações de linha/replicáveis · loading substitui label por spinner, botão fica inerte.</div>
+  </section>
+
+  <!-- INPUTS -->
+  <section id="inputs">
+    <h2>Inputs</h2>
+    <div class="fieldset-row">
+      <div class="field">
+        <label for="i1">Nome da conversa</label>
+        <input class="input" id="i1" value="Ingestão de preços — tools">
+        <span class="hint">Default. Borda <span class="mono">--border</span>, hover escurece.</span>
+      </div>
+      <div class="field">
+        <label for="i2">Placeholder</label>
+        <input class="input" id="i2" placeholder="Message the model…">
+        <span class="hint">Placeholder em <span class="mono">--faint-fg</span>.</span>
+      </div>
+      <div class="field">
+        <label>Focus</label>
+        <input class="input" style="border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in srgb, var(--ring) 28%, transparent)" value="foco visível">
+        <span class="hint">Ring 3px a 28% + borda <span class="mono">--ring</span>.</span>
+      </div>
+      <div class="field">
+        <label>Erro</label>
+        <input class="input is-error" value="temperature = 3.2">
+        <span class="err-msg"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3v.01"/></svg>temperature deve ficar entre 0 e 2.</span>
+      </div>
+      <div class="field">
+        <label>Disabled</label>
+        <input class="input" disabled value="qwen3:32b">
+        <span class="hint">Fundo <span class="mono">--muted</span>, sem interação.</span>
+      </div>
+      <div class="field">
+        <label>Textarea</label>
+        <textarea class="input" rows="3">Você é um engenheiro de cloud. Sempre mostre as contas com base, unidade e taxa usada.</textarea>
+        <span class="hint">Resize vertical, min-height 70px.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SELECT -->
+  <section id="select">
+    <h2>Select</h2>
+    <div class="row">
+      <select class="input" style="max-width:220px"><option>qwen3:32b</option><option selected>deepseek-r1:32b</option><option>llama3.1:70b</option></select>
+      <select class="input" disabled><option>8k</option><option>32k</option><option selected>131k</option></select>
+    </div>
+    <div class="spec">Nativo com caret SVG inlined; dropdown custom (modelos) usa <a href="#menu" style="color:var(--fg)">menu</a> com row de metadados.</div>
+  </section>
+
+  <!-- CONTROLS -->
+  <section id="controls">
+    <h2>Checkbox · Radio · Switch</h2>
+    <div class="row">
+      <label class="check"><input type="checkbox" checked> Compactar reasoning</label>
+      <label class="check"><input type="checkbox"> Mostrar usage row</label>
+      <label class="check"><input type="checkbox" disabled> Anonimizar logs</label>
+      <span style="width:1px;align-self:stretch;background:var(--border)"></span>
+      <label class="check"><input type="radio" name="r" checked> Markdown</label>
+      <label class="check"><input type="radio" name="r"> JSON</label>
+      <span style="width:1px;align-self:stretch;background:var(--border)"></span>
+      <button class="switch" role="switch" aria-checked="true" onclick="this.setAttribute('aria-checked', this.getAttribute('aria-checked')!=='true')"></button>
+      <button class="switch" role="switch" aria-checked="false" onclick="this.setAttribute('aria-checked', this.getAttribute('aria-checked')!=='true')"></button>
+      <button class="switch is-disabled" role="switch" aria-checked="true"></button>
+    </div>
+  </section>
+
+  <!-- SLIDER -->
+  <section id="slider">
+    <h2>Slider</h2>
+    <p class="note">Usado só no popover de parâmetros por request. Valor exibido em <span class="mono">tabular-nums</span>.</p>
+    <div class="pval-row"><input type="range" min="0" max="2" step="0.1" value="0.7" oninput="this.nextElementSibling.textContent=this.value" aria-label="Temperature"><span class="rval">0.7</span></div>
+    <div class="pval-row"><input type="range" min="0" max="1" step="0.05" value="0.9" oninput="this.nextElementSibling.textContent=this.value" aria-label="top_p"><span class="rval">0.9</span></div>
+    <div class="pval-row"><input type="range" min="0" max="1" step="0.1" value="0.5" disabled aria-label="Slider desabilitado"><span class="rval">0.5</span></div>
+  </section>
+
+  <!-- BADGES -->
+  <section id="badges">
+    <h2>Tags &amp; Chips</h2>
+    <div class="row">
+      <span class="tag ok">ok 41ms</span>
+      <span class="tag warn">gerando</span>
+      <span class="tag err">falhou</span>
+      <span class="tag neutral">retry</span>
+      <span class="chip">finops</span>
+      <span class="chip">131k ctx</span>
+      <span class="chip clickable">Q4 quantization ✕</span>
+    </div>
+    <div class="spec"><code>.tag</code> = estado de tool call (ok/warn/err) · <code>.chip</code> = metadados e filtros de prompt. Cores semânticas separadas do accent.</div>
+  </section>
+
+  <!-- CARD -->
+  <section id="card">
+    <h2>Card &amp; Collapse</h2>
+    <div class="card">
+      <div class="card-head">Parâmetros por request
+        <span class="tag neutral" style="margin-left:auto">colapsável</span>
+      </div>
+      <div class="card-body"> temperature · top_p · num_ctx. Persistidos em <span class="mono">Conversation.params Json</span>.</div>
+    </div>
+    <details class="det" open style="margin-top:14px">
+      <summary><button class="drow" tabindex="-1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.5 4a5 5 0 0 0-4.9 6c.3 1.4 1 2.6 2.4 3.3V17h5v-3.7c1.4-.7 2.1-1.9 2.4-3.3A5 5 0 0 0 9.5 4Z"/><path d="M7 20h5"/></svg>Reasoning — 8,7s · 412 tokens<span class="chev">▾</span></button></summary>
+      <div class="body">Variante think: fundo amber, texto amber. Corpo do raciocínio do <span class="mono">deepseek-r1</span>.</div>
+    </details>
+    <details class="det" style="margin-top:10px">
+      <summary><button class="drow" tabindex="-1">Tool card — current_time<span class="chev">▾</span></button></summary>
+      <div class="body">Args JSON + output. Tag de estado no cabeçalho (ok 41ms / warn / falhou).</div>
+    </details>
+  </section>
+
+  <!-- TABS -->
+  <section id="tabs">
+    <h2>Tabs</h2>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true">Conversa</button>
+      <button class="tab" role="tab" aria-selected="false">Comparar modelos</button>
+      <button class="tab" role="tab" aria-selected="false">Export</button>
+    </div>
+    <p class="tabbar-note">Estados: selected (peso 500 + underline 2px), hover (texto escurece), default. Disabled = feature flag off (aba Export pré-MVP).</p>
+    <div class="tabs" role="tablist" style="margin-top:10px">
+      <button class="tab" role="tab" aria-selected="true">Conversa</button>
+      <button class="tab" role="tab" aria-selected="false" disabled aria-disabled="true">Comparar modelos</button>
+      <button class="tab" role="tab" aria-selected="false" disabled aria-disabled="true">Export</button>
+    </div>
+    <div class="spec">Abas: pós-MVP A/B e Export. Disabled = feature flag off.</div>
+  </section>
+
+  <!-- MENU -->
+  <section id="menu">
+    <h2>Menu (dropdown)</h2>
+    <div class="menu">
+      <button class="menu-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Renomear<small>F2</small></button>
+      <button class="menu-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 8l14 3"/></svg>Duplicar com branch</button>
+      <div class="menu-sep"></div>
+      <button class="menu-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>Arquivar</button>
+      <button class="menu-item danger"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>Deletar</button>
+    </div>
+    <div class="spec">Scrim invisível, Esc fecha, <span class="mono">aria-expanded</span> no gatilho, foco preso dentro. Danger usa <span class="mono">--red-fg</span> sem fundo até hover.</div>
+  </section>
+
+  <!-- TOAST -->
+  <section id="toast">
+    <h2>Toast &amp; Tooltip</h2>
+    <div class="row">
+      <div class="toast ok"><span class="tx"></span>Conversa arquivada</div>
+      <div class="toast err"><span class="tx"></span>Stream abortado pelo provider — retry em 2 mensagens</div>
+      <div class="toast ok"><span class="tx" style="background:var(--green-fg)"></span>Copiado<span class="tip" style="margin-left:auto"><button class="btn-close" aria-label="Fechar">✕</button><span class="tipbox">Fechar (Esc)</span></span></div>
+    </div>
+    <div class="row">
+      <span class="tip"><button class="btn btn-ghost btn-sm">Hover aqui</button><span class="tipbox">Regenera a partir da mensagem 12</span></span>
+      <span class="tip"><button class="icon-btn is-bordered" aria-label="Branch"><span class="tipbox">Alternar versão da mensagem</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/><circle cx="12" cy="12" r="3"/></svg></button></span>
+    </div>
+  </section>
+
+  <!-- FEEDBACK -->
+  <section id="feedback">
+    <h2>Loaders · Skeleton · Streaming</h2>
+    <div class="row" style="align-items:flex-start">
+      <span style="display:inline-flex;flex-direction:column;gap:8px">
+        <span style="display:inline-flex;align-items:center;gap:8px;font-size:13px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 1s linear infinite"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>spinner</span>
+        <span class="dots"><span></span><span></span><span></span><span style="font-size:11.5px;color:var(--muted-fg)">thinking…</span></span>
+      </span>
+      <span style="width:1px;align-self:stretch;background:var(--border)"></span>
+      <div class="skel-row">
+        <span class="avatar"><span class="skel" style="width:12px;height:12px"></span></span>
+        <span style="display:flex;flex-direction:column;gap:7px;flex:1"><span class="skel" style="width:88%"></span><span class="skel" style="width:64%"></span></span>
+      </div>
+      <span style="width:1px;align-self:stretch;background:var(--border)"></span>
+      <span class="streamline">…gerando token a token<span class="caret"></span></span>
+    </div>
+    <div class="row">
+      <button class="btn btn-secondary btn-sm" style="color:var(--red-fg)">⏹ Parar geração</button>
+      <span style="font-size:12.5px;color:var(--muted-fg)">AbortController propagado — cancela o request no Ollama Cloud.</span>
+    </div>
+  </section>
+
+  <!-- CHAT -->
+  <section id="chat">
+    <h2>Específicos de chat</h2>
+    <div class="card" style="max-width:640px">
+      <div class="card-head">Message · meta row</div>
+      <div class="card-body" style="padding:0">
+        <div class="usage-row" style="border-top:0;padding:12px 16px">
+          <span><b>deepseek-r1:32b</b></span>
+          <span><b>1.284</b> in / <b>511</b> out tk</span>
+          <span><b>14,3s</b> total</span>
+          <span>3 tool calls</span>
+          <span>US$ <b>0,0092</b></span>
+        </div>
+        <div style="padding:12px 16px;border-top:1px dashed var(--border);font-size:13px;color:var(--muted-fg)">Estados de assistant msg: gerando (tag warn + caret), completa (usage row), falhou (tag err + retry), abortada (toast + usage parcial).</div>
+      </div>
+    </div>
+    <div class="spec" style="margin-top:14px">Eventos tipados do stream: <code>token | tool_call | tool_result | usage | error | done</code> — cada um mapeia 1:1 num componente ou estado de UI.</div>
+  </section>
+
+  <!-- DIALOG -->
+  <section id="dialog">
+    <h2>Dialog</h2>
+    <div class="dlg">
+      <div class="dlg-head">Deletar conversa
+        <button class="icon-btn" aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="dlg-body">“Ingestão de preços — tools” e suas 24 mensagens serão removidas. Branches incluídos. Não dá para desfazer.</div>
+      <div class="dlg-foot">
+        <button class="btn btn-secondary btn-sm">Cancelar</button>
+        <button class="btn btn-primary btn-sm" style="background:var(--red-fg);color:var(--bg)">Deletar</button>
+      </div>
+    </div>
+    <div class="spec" style="margin-top:12px">Ação destrutiva: botão primário em <span class="mono">--red-fg</span>, corpo cita o objeto pelo nome, sem “tem certeza?”.</div>
+  </section>
+
+  <!-- CODE -->
+  <section id="code">
+    <h2>Code block</h2>
+    <div class="codeblock">
+      <div class="bar"><span>typescript</span><button>⧉ Copiar</button></div>
+      <pre><span class="k">export type</span> ChatEvent =
+  | { t: <span class="k">'token'</span>; delta: string }
+  | { t: <span class="k">'tool_call'</span>; name: string; args: unknown }
+  | { t: <span class="k">'usage'</span>; in: number; out: number; ms: number }</pre>
+    </div>
+    <div class="spec" style="margin-top:12px">Fundo fixo dark (independe do tema), barra com linguagem + copiar, scroll horizontal interno. Streaming renderiza o bloco inteiro com caret dentro do <span class="mono">pre</span>.</div>
+  </section>
+
+  <footer>
+    <span>Kagashi · docs/design-system.html · fonte da verdade visual para spec + implementação</span>
+    <span>Zinc 8px · Inter + JetBrains Mono</span>
+  </footer>
+</div>
+
+<button class="theme-toggle" id="themebtn" aria-label="Alternar tema" title="Tema">
+  <svg id="tico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+</button>
+
+<script>
+// theme toggle, mesmo contrato do prototype.html
+const root = document.documentElement;
+const btn = document.getElementById("themebtn");
+const sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/>';
+const moon = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>';
+try {
+  const s = localStorage.getItem("ds-theme");
+  if (s) root.dataset.theme = s;
+} catch (e) {}
+function paint() {
+  const dark = getComputedStyle(root).colorScheme === "dark";
+  document.getElementById("tico").innerHTML = dark ? sun : moon;
+}
+btn.addEventListener("click", () => {
+  const dark = getComputedStyle(root).colorScheme === "dark";
+  root.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("ds-theme", root.dataset.theme); } catch (e) {}
+  paint();
+});
+paint();
+
+// swatch grid
+const TOKENS = [
+  ["--bg", "fundo da página"], ["--surface", "superfície elevada"], ["--sidebar", "coluna lateral"],
+  ["--fg", "texto principal"], ["--muted-fg", "texto secundário"], ["--faint-fg", "placeholder/meta"],
+  ["--border", "bordas"], ["--muted", "fundos sutis/hover"], ["--accent", "primary/accent"],
+  ["--accent-fg", "texto sobre accent"], ["--ring", "focus ring"], ["--green-fg", "sucesso/ok"],
+  ["--amber-fg", "aviso/thinking"], ["--red-fg", "erro/destrutivo"], ["--code-bg", "fundo de código"]
+];
+const grid = document.getElementById("swatches");
+TOKENS.forEach(([name, use]) => {
+  const val = getComputedStyle(root).getPropertyValue(name).trim();
+  const el = document.createElement("button");
+  el.className = "sw";
+  el.style.cssText = "border:0;padding:0;text-align:left;color:var(--fg)";
+  el.innerHTML = '<div class="chipbox" style="background:var(' + name + ')"></div>' +
+    '<div class="meta"><b>' + name + '</b><span>' + val + '</span></div>';
+  el.title = use + " — clique para copiar";
+  el.addEventListener("click", () => {
+    const v = getComputedStyle(root).getPropertyValue(name).trim();
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).catch(() => {});
+    el.querySelector("span").textContent = "copiado ✓";
+    setTimeout(() => { el.querySelector("span").textContent = getComputedStyle(root).getPropertyValue(name).trim(); }, 1200);
+  });
+  grid.appendChild(el);
+});
+</script>

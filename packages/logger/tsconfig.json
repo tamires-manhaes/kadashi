@@ -1,0 +1,4 @@
+{
+  "extends": "@kadashi/config/tsconfig/node.json",
+  "include": ["src"]
+}

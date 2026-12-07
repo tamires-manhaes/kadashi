@@ -1,0 +1,25 @@
+{
+  "name": "@kadashi/logger",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Loggers pino p/ a api (pretty em dev, JSON em prod)",
+  "exports": {
+    ".": "./src/index.ts",
+    "./redact": "./src/redact.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "pino": "^10.4.0"
+  },
+  "devDependencies": {
+    "@kadashi/config": "workspace:*",
+    "@types/node": "^22.10.0",
+    "eslint": "^9.39.2",
+    "pino-pretty": "^13.2.0",
+    "typescript": "^5.9.0"
+  }
+}

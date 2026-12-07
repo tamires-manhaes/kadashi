@@ -1,0 +1,12 @@
+// Esqueleto do schema Prisma (Neon Postgres).
+// Features definem os modelos — backlog em docs/ + board:
+//   [F1] tabelas better-auth (user/session/account/verification)
+//   [F3] Conversation/Message/PromptLibrary (spec docs/spec.md §6)
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}

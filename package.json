@@ -1,0 +1,38 @@
+{
+  "name": "kadashi.dev",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.24.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "check-types": "turbo run check-types",
+    "db:generate": "turbo run db:generate",
+    "db:migrate": "turbo run db:migrate",
+    "db:push": "turbo run db:push",
+    "db:studio": "turbo run db:studio",
+    "clean": "git clean -xdf node_modules .turbo && git clean -xdf apps/* packages/* node_modules .turbo"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "@posthog/browser-common": "0.15.7"
+    },
+    "onlyBuiltDependencies": [
+      "prisma",
+      "@prisma/client",
+      "@prisma/engines",
+      "esbuild",
+      "core-js",
+      "pino-pretty",
+      "unrs-resolver"
+    ]
+  }
+}

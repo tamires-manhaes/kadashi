@@ -1,0 +1,32 @@
+# dependencies
+node_modules/
+
+# turborepo
+.turbo/
+
+# builds
+.next/
+out/
+dist/
+tsconfig.tsbuildinfo
+
+# env — single .env at repo root (see .env.example)
+.env
+.env*.local
+!.env.example
+
+# logs
+*.log
+
+# coverage
+coverage/
+
+# os / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# misc
+.vercel
+.tshy

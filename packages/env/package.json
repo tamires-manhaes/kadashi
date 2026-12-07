@@ -1,0 +1,27 @@
+{
+  "name": "@kadashi/env",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Validação de env por projeto (.env único na raiz)",
+  "exports": {
+    ".": "./src/index.ts",
+    "./web": "./src/web.ts",
+    "./api": "./src/api.ts",
+    "./client": "./src/client.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@t3-oss/env-core": "^0.13.11",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@kadashi/config": "workspace:*",
+    "@types/node": "^22.10.0",
+    "eslint": "^9.39.2",
+    "typescript": "^5.9.0"
+  }
+}

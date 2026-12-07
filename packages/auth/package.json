@@ -1,0 +1,27 @@
+{
+  "name": "@kadashi/auth",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Autenticação (better-auth) plugável na api — prisma adapter + emailOTP + reset de senha",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.0",
+    "better-auth": "^1.7.30"
+  },
+  "devDependencies": {
+    "@kadashi/config": "workspace:*",
+    "@types/node": "^22.10.0",
+    "eslint": "^9.39.2",
+    "typescript": "^5.9.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  }
+}

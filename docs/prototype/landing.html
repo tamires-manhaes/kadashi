@@ -1,0 +1,441 @@
+<title>Kagashi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- Landing — dark single-look (GPU vibe do motion deck). Links relativos p/ prototype.html. Implementação própria. -->
+<style>
+:root {
+  --bg: #09090b; --surface: #101012; --raise: #16161a;
+  --fg: #fafafa; --muted-fg: #a1a1aa; --faint-fg: #63636b;
+  --border: #27272a; --muted: #1c1c1f; --accent: #fafafa; --accent-fg: #18181b;
+  --ring: #52525b; --radius: 8px;
+  --indigo: #818cf8; --amber: #fbbf24; --green: #4ade80;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
+}
+.wrap { max-width: 1020px; margin: 0 auto; }
+.mono { font-family: ui-monospace, "JetBrains Mono", Menlo, monospace; }
+a.btn, button { cursor: pointer; }
+
+/* ---- nav ---- */
+nav {
+  position: sticky; top: 0; z-index: 40;
+  background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 6px;
+}
+.brand { display: flex; align-items: center; gap: 9px; margin-right: auto; }
+.brand-badge {
+  width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-fg);
+  display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none;
+}
+.brand b { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+.brand small { color: var(--faint-fg); font-size: 11.5px; margin-left: 2px; }
+nav a.lnk { color: var(--muted-fg); text-decoration: none; font-size: 13px; padding: 6px 10px; border-radius: 7px; }
+nav a.lnk:hover { color: var(--fg); background: var(--muted); }
+nav a.focus-visible:focus-visible, a.btn:focus-visible, button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px;
+  font-size: 13.5px; font-weight: 500; color: var(--fg); background: var(--surface);
+  transition: transform .12s, background .12s, border-color .12s;
+}
+.btn:hover { background: var(--muted); }
+.btn:active { transform: translateY(0.5px); }
+.btn-primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; font-weight: 600; }
+.btn-primary:hover { opacity: .9; background: var(--accent); }
+.btn-sm { padding: 6px 11px; font-size: 12.5px; }
+
+/* ---- aurora field ---- */
+.hero { position: relative; overflow: hidden; }
+.aurora i { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .55; pointer-events: none; }
+.aurora i:nth-child(1) {
+  width: 44vw; height: 44vw; min-width: 360px; min-height: 360px; top: -16%; left: -10%;
+  background: radial-gradient(closest-side, rgba(99,102,241,.5), transparent 70%);
+  animation: drift-a 17s ease-in-out infinite alternate;
+}
+.aurora i:nth-child(2) {
+  width: 40vw; height: 40vw; min-width: 320px; min-height: 320px; top: 8%; right: -12%;
+  background: radial-gradient(closest-side, rgba(217,119,6,.28), transparent 70%);
+  animation: drift-b 23s ease-in-out infinite alternate;
+}
+.aurora i:nth-child(3) {
+  width: 30vw; height: 30vw; min-width: 260px; min-height: 260px; bottom: -18%; left: 30%;
+  background: radial-gradient(closest-side, rgba(74,222,128,.16), transparent 70%);
+  animation: drift-a 29s ease-in-out infinite alternate-reverse;
+}
+@keyframes drift-a { to { transform: translate(12vw, 9vh) scale(1.12); } }
+@keyframes drift-b { to { transform: translate(-9vw, -8vh) scale(.92); } }
+@media (prefers-reduced-motion: reduce) {
+  .aurora i { animation: none; }
+  .caret { animation: none; }
+  .msg-in, .chiprise { animation: none !important; opacity: 1 !important; transform: none !important; }
+}
+
+/* ---- hero ---- */
+.hero-inner { position: relative; max-width: 1020px; margin: 0 auto; padding: 84px 0 30px; text-align: center; }
+.kicker {
+  display: inline-flex; align-items: center; gap: 7px; margin-bottom: 18px;
+  border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px;
+  font-size: 12px; color: var(--muted-fg); background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+.kicker .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+.hero h1 {
+  font-size: clamp(34px, 6.4vw, 58px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 650;
+  margin: 0 0 16px; text-wrap: balance;
+}
+.hero h1 .hl {
+  background: linear-gradient(92deg, var(--indigo), var(--amber) 65%, var(--green));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero p.sub { color: var(--muted-fg); font-size: 16.5px; max-width: 58ch; margin: 0 auto 28px; text-wrap: balance; }
+.cta { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+.cta .btn { padding: 11px 20px; font-size: 14.5px; }
+.hero .meta { color: var(--faint-fg); font-size: 12.5px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+/* ---- chat mock ---- */
+.mock {
+  position: relative; max-width: 720px; margin: 44px auto 0; text-align: left;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: 0 30px 80px rgba(0,0,0,.5); overflow: hidden;
+}
+.mock .bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--faint-fg); font-size: 11.5px; }
+.mock .bar .dots3 { display: flex; gap: 5px; margin-right: 6px; }
+.mock .bar .dots3 i { width: 9px; height: 9px; border-radius: 50%; background: var(--border); }
+.mock .body { padding: 18px 16px 12px; display: flex; flex-direction: column; gap: 12px; min-height: 300px; }
+.bub { max-width: 88%; border-radius: 12px; animation: rise .5s cubic-bezier(.2,.7,.3,1) both; }
+.bub.user { align-self: flex-end; background: var(--muted); border: 1px solid var(--border); padding: 8px 14px; font-size: 13.5px; }
+.bub.ai { align-self: flex-start; width: 88%; font-size: 13.5px; }
+.bub.ai .who { display: flex; align-items: center; gap: 7px; color: var(--faint-fg); font-size: 11.5px; margin-bottom: 6px; }
+.bub.ai .who b { color: var(--muted-fg); font-weight: 550; }
+.toolline {
+  display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); background: var(--raise);
+  border-radius: 8px; padding: 7px 10px; font-size: 12px; margin-bottom: 6px;
+}
+.toolline .tl-name { font-weight: 600; font-size: 12px; }
+.toolline .tag { margin-left: auto; font-size: 10px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; padding: 2px 7px; border-radius: 5px; color: #86efac; background: #052e16; }
+.thinkline { color: var(--amber); font-size: 12px; display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+.toolline .targ { color: var(--faint-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.caret { display: inline-block; width: 7px; height: 14px; vertical-align: text-bottom; background: var(--fg); border-radius: 1.5px; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0 } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+.msg-in { animation: rise .5s cubic-bezier(.2,.7,.3,1) both; }
+.d2 { animation-delay: .8s } .d3 { animation-delay: 1.6s } .d4 { animation-delay: 2.2s }
+
+/* ---- sections ---- */
+section { padding: 66px 0; border-top: 1px solid var(--border); scroll-margin-top: 60px; }
+section > h2 { font-size: 24px; font-weight: 620; letter-spacing: -0.02em; margin: 0 0 6px; text-wrap: balance; }
+section > p.lead { color: var(--muted-fg); margin: 0 0 30px; max-width: 62ch; }
+.feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.feat {
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 18px;
+  transition: transform .15s, border-color .15s;
+}
+.feat:hover { transform: translateY(-3px); border-color: var(--ring); }
+.feat .ic {
+  width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
+  background: var(--muted); border: 1px solid var(--border); color: var(--muted-fg); margin-bottom: 12px;
+}
+.feat:nth-child(1) .ic { color: var(--indigo); } .feat:nth-child(2) .ic { color: var(--amber); }
+.feat:nth-child(3) .ic { color: var(--green); }
+.feat b { display: block; font-size: 14.5px; font-weight: 560; margin-bottom: 5px; }
+.feat p { margin: 0; color: var(--muted-fg); font-size: 13px; line-height: 1.55; }
+.chiprise { animation-delay: .1s }
+
+.steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.step { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 18px; position: relative; }
+.step .n {
+  font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--faint-fg);
+  border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; display: inline-block; margin-bottom: 12px;
+}
+.step b { display: block; font-size: 14.5px; font-weight: 560; margin-bottom: 5px; }
+.step p { margin: 0; color: var(--muted-fg); font-size: 13px; }
+
+.model-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.mchip {
+  display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--border);
+  border-radius: 999px; padding: 5px 13px; font-size: 12.5px; color: var(--muted-fg); background: var(--surface);
+  font-family: ui-monospace, Menlo, monospace;
+}
+.mchip i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+
+/* ---- final CTA ---- */
+.final { text-align: center; padding: 80px 0 90px; position: relative; overflow: hidden; }
+.final h2 { font-size: clamp(26px, 4.6vw, 40px); letter-spacing: -0.025em; font-weight: 650; margin: 0 0 12px; text-wrap: balance; }
+.final p { color: var(--muted-fg); margin: 0 0 26px; }
+.final .cta { margin-bottom: 0; }
+
+footer { border-top: 1px solid var(--border); padding: 22px 0 30px; display: flex; gap: 14px; flex-wrap: wrap; color: var(--faint-fg); font-size: 12px; justify-content: space-between; }
+footer a { color: var(--muted-fg); text-decoration: none; }
+footer a:hover { color: var(--fg); }
+
+/* lang switcher */
+#langsel {
+  position: fixed; right: max(14px, env(safe-area-inset-right, 0px)); bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  z-index: 50; height: 34px; border: 1px solid var(--border); border-radius: 8px;
+  background: color-mix(in srgb, var(--surface) 85%, transparent); color: var(--muted-fg);
+  font-size: 11.5px; padding: 0 6px; box-shadow: 0 4px 14px rgba(0,0,0,.3); cursor: pointer;
+}
+#langsel:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+</style>
+
+<div class="aurora" style="position:fixed;inset:0 0 auto;z-index:0;pointer-events:none"><i></i><i></i><i></i></div>
+
+<div class="wrap" style="position:relative;z-index:1">
+  <nav>
+    <div class="brand">
+      <span class="brand-badge">K</span>
+      <b>Kagashi</b>
+      <small>portfolio</small>
+    </div>
+    <a class="lnk" href="#recursos">Recursos</a>
+    <a class="lnk" href="#como-funciona">Como funciona</a>
+    <a class="btn btn-sm" href="prototype.html#signin">Entrar</a>
+    <a class="btn btn-sm btn-primary" href="prototype.html#signup">Criar conta</a>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="kicker"><i class="dot"></i>self-hosted · Ollama Cloud · código aberto no portfólio</span>
+      <h1 id="h1">Fale com seus modelos.<br><span class="hl">Veja o que eles pensam.</span></h1>
+      <p class="sub">Streaming token a token, ciclo de tool-calling na UI, reasoning colapsável e custo por token — a stack completa de um chat de LLM, construída do zero, sem gateway pago.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="prototype.html#signup">Criar conta grátis
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </a>
+        <a class="btn" href="prototype.html#signin">Já tenho conta — entrar</a>
+      </div>
+      <div class="meta">
+        <span>time-to-first-token &lt; 1,5s</span>
+        <span>tool loop sem framework</span>
+        <span>contract tests</span>
+      </div>
+    </div>
+
+    <!-- chat mock -->
+    <div class="mock">
+      <div class="bar">
+        <span class="dots3"><i></i><i></i><i></i></span>
+        <span class="mono">ollama.com · deepseek-r1:32b · 131k ctx</span>
+        <span style="margin-left:auto" class="mono">US$ 0,0421 sessão</span>
+      </div>
+      <div class="body">
+        <div class="bub user msg-in">Quanto custa rodar 3 zonas de compute? Me dá as contas.</div>
+        <div class="bub ai msg-in d2">
+          <div class="who"><span class="brand-badge" style="width:20px;height:20px;font-size:10px;border-radius:6px">Δ</span><b>deepseek-r1</b> reasoning · 412 tokens</div>
+          <div class="thinkline">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.5 4a5 5 0 0 0-4.9 6c.3 1.4 1 2.6 2.4 3.3V17h5v-3.7c1.4-.7 2.1-1.9 2.4-3.3A5 5 0 0 0 9.5 4Z"/><path d="M7 20h5"/></svg>
+            thinking — separar compute de egress, taxa fx de hoje…
+          </div>
+          <div class="toolline">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.6 5.6L3 18v3h3l6.1-6.1a4 4 0 0 0 5.6-5.6l-2.4 2.4-2-.6-.6-2 2-2.4Z"/></svg>
+            <span class="tl-name">calculator</span>
+            <span class="targ mono">{"expr":"4000*3/5.42"}</span>
+            <span class="tag">ok 12ms</span>
+          </div>
+          <div class="toolline">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            <span class="tl-name">current_time</span>
+            <span class="targ mono">{"tz":"Europe/Lisbon"}</span>
+            <span class="tag">ok 41ms</span>
+          </div>
+          <p style="margin:4px 0 0">Com a taxa de hoje: <b>US$ 2.214/mês</b> de compute, egress à parte ≈ <b>US$ 160</b>.<span class="caret"></span></p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- RECURSOS -->
+  <section id="recursos">
+    <h2>Uma stack de chat, não só consumo de API</h2>
+    <p class="lead">Cada camada é implementada à mão e testada — cliente de LLM próprio, controller puro TypeScript, eventos de streaming tipados.</p>
+    <div class="feat-grid">
+      <div class="feat">
+        <div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg></div>
+        <b>Streaming SSE end-to-end</b>
+        <p>token a token até o browser, com AbortController propagado — cancelar no cliente encerra o request no provider.</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.6 5.6L3 18v3h3l6.1-6.1a4 4 0 0 0 5.6-5.6l-2.4 2.4-2-.6-.6-2 2-2.4Z"/></svg></div>
+        <b>Tool-calling visível</b>
+        <p>Loop agêntico próprio (max 5 iterações): request → card com args → resultado → continuação, tudo renderizado na UI.</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M8 16v-5m4 5V8m4 8v-3"/></svg></div>
+        <b>Observabilidade sem gateway</b>
+        <p>TTFT, tokens in/out, latência e custo por conversa no header; traces completos no Langfuse.</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/><path d="M9 12h10m-3-3 3 3-3 3"/></svg></div>
+        <b>Mensagens versionadas</b>
+        <p>Editar mensagem antiga cria branch; alterne versões e regenere a partir de qualquer ponto da conversa.</p>
+      </div>
+    </div>
+    <div class="model-row">
+      <span class="mchip"><i></i>deepseek-r1:32b<span style="color:var(--faint-fg)">· reasoning</span></span>
+      <span class="mchip"><i></i>qwen3:32b</span>
+      <span class="mchip"><i></i>llama3.1:70b</span>
+      <span class="mchip"><i></i>gpt-oss:120b</span>
+    </div>
+  </section>
+
+  <!-- COMO FUNCIONA -->
+  <section id="como-funciona">
+    <h2>Do zero à primeira resposta em 3 passos</h2>
+    <p class="lead">Autenticação OTP/OAuth, chave do Ollama configurada em um dialog de first login, e o playground abre pronto.</p>
+    <div class="steps-grid">
+      <div class="step chiprise" style="animation-delay:.1s"><span class="n">01</span><b>Crie sua conta</b><p>Email + código OTP ou Google em um clique. Signup, recuperação de senha e sessão persistida.</p></div>
+      <div class="step chiprise" style="animation-delay:.2s"><span class="n">02</span><b>Conecte o Ollama Cloud</b><p>Cole a API key do ollama.com em Configurações → IA. A key trafega cifrada e nunca aparece em logs.</p></div>
+      <div class="step chiprise" style="animation-delay:.3s"><span class="n">03</span><b>Converse</b><p>Escolha o modelo, ajuste temperature/top_p/num_ctx e acompanhe cada token, tool call e centavo.</p></div>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section class="final">
+    <h2>Seu playground, seus modelos, seu custo.</h2>
+    <p>Protótipo navegável — entre e teste os fluxos completos de auth, chat e configuração.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="prototype.html#signup">Criar conta
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+      </a>
+      <a class="btn" href="prototype.html#signin">Entrar</a>
+    </div>
+  </section>
+
+  <footer>
+    <span>Kagashi · protótipo de portfólio</span>
+    <span><a href="#recursos">Recursos</a> · <a href="#como-funciona">Como funciona</a> · <a href="docs/design-system.html">Design system</a></span>
+  </footer>
+</div>
+
+<select id="langsel" aria-label="Language">
+  <option value="1">EN-US</option>
+  <option value="0">PT-BR</option>
+  <option value="2">ES-ES</option>
+</select>
+
+<script>
+/* ===== kinetic headline (re-reads current text at every replay, i18n-safe) ===== */
+(function () {
+  var GLYPHS = "\u259a\u259e\u259b01<>[]{}#\u0024%&*+=/\\";
+  var span = document.querySelector("#h1 .hl");
+  if (!span) return;
+  span.dataset.kin = span.textContent; // final estável — replay nunca captura glyphs
+  function replay() {
+    var final = span.dataset.kin;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { span.textContent = final; return; }
+    var frame = 0, total = 30;
+    clearInterval(span._t);
+    span._t = setInterval(function () {
+      frame++;
+      span.textContent = final.split("").map(function (ch, i) {
+        if (ch === " ") return " ";
+        if (frame >= 8 + (i * 16) / Math.max(final.length, 1)) return ch;
+        return GLYPHS[(frame * 3 + i * 5) % GLYPHS.length];
+      }).join("");
+      if (frame >= total) { clearInterval(span._t); span.textContent = final; }
+    }, 30);
+  }
+  setTimeout(replay, 260);
+  new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) replay(); });
+  }, { threshold: .4 }).observe(span);
+})();
+</script>
+
+<script>
+/* ===== i18n landing: default en-US ===== */
+const LANGS = ["pt-BR", "en-US", "es-ES"];
+let LANG = 1;
+try { const s = localStorage.getItem("chat-lang"); LANG = s == null ? 1 : Math.min(2, Math.max(0, parseInt(s, 10) || 0)); } catch (e) {}
+
+const E = []; const T = (sel, old, pt, en, es) => E.push({ sel, old, t: [pt, en, es] });
+const TW = (sel, old, pt, en, es) => E.push({ sel, old, t: [pt, en, es], startsWith: true });
+const PH = []; const A = (sel, attr, pt, en, es) => PH.push({ sel, attr, t: [pt, en, es] });
+
+T("nav a.lnk", "Recursos", "Recursos", "Features", "Recursos");
+T("nav a.lnk", "Como funciona", "Como funciona", "How it works", "Cómo funciona");
+T("nav a.btn-sm", "Entrar", "Entrar", "Sign in", "Entrar");
+T("nav a.btn-sm", "Criar conta", "Criar conta", "Sign up", "Crear cuenta");
+TW(".kicker", "self-hosted", "self-hosted · Ollama Cloud · código aberto no portfólio", "self-hosted · Ollama Cloud · open source in the portfolio", "self-hosted · Ollama Cloud · open source en el portfolio");
+T("#h1", "Fale com seus modelos.", "Fale com seus modelos.", "Talk to your models.", "Habla con tus modelos.");
+T("#h1 .hl", "Veja o que eles pensam.", "Veja o que eles pensam.", "See what they think.", "Mira lo que piensan.");
+T("p.sub", null, "Streaming token a token, ciclo de tool-calling na UI, reasoning colapsável e custo por token — a stack completa de um chat de LLM, construída do zero, sem gateway pago.", "Token-by-token streaming, a visible tool-calling loop, collapsible reasoning and cost per token — the full chat stack, built from scratch, no paid gateway.", "Streaming token a token, bucle de tool-calling en la UI, reasoning colapsable y coste por token — la stack completa de un chat LLM, construida desde cero, sin gateway de pago.");
+T(".hero .cta .btn-primary", "Criar conta grátis", "Criar conta grátis", "Sign up free", "Crear cuenta gratis");
+T(".hero .cta .btn:not(.btn-primary)", null, "Já tenho conta — entrar", "I have an account — sign in", "Ya tengo cuenta — entrar");
+TW(".hero .meta", "time-to-first-token", "time-to-first-token < 1,5s", "time-to-first-token < 1.5s", "time-to-first-token < 1,5 s");
+T(".hero .meta", "tool loop sem framework", "tool loop sem framework", "tool loop with no framework", "bucle de tools sin framework");
+TW(".mock .bar", "US$ 0,0421", "US$ 0,0421 sessão", "US$ 0,0421 session", "US$ 0,0421 sesión");
+T(".mock .bub.user", null, "Quanto custa rodar 3 zonas de compute? Me dá as contas.", "What does running 3 zones of compute cost? Show the math.", "¿Cuánto cuesta rodar 3 zonas de compute? Dame las cuentas.");
+T(".mock p", "Com a taxa de hoje:", "Com a taxa de hoje:", "At today's rate: ", "Con la tasa de hoy:");
+T(".mock p", " de compute, egress à parte ≈", " de compute, egress à parte ≈ ", " of compute, egress on top ≈ ", " de compute, egress aparte ≈ ");
+T(".mock b", "US$ 2.214/mês", "US$ 2.214/mês", "US$ 2.214/mo", "US$ 2.214/mes");
+TW(".mock p", "egress à parte", " de compute, egress à parte ≈ ", " of compute, egress on top ≈ ", " de compute, egress aparte ≈ ");
+TW(".mock .thinkline", "thinking — separar", "thinking — separar compute de egress, taxa fx de hoje…", "thinking — split compute from egress, today's fx rate…", "thinking — separar compute de egress, tasa fx de hoy…");
+T("#recursos h2", null, "Uma stack de chat, não só consumo de API", "A chat stack, not just API consumption", "Una stack de chat, no solo consumo de API");
+T("#recursos p.lead", null, "Cada camada é implementada à mão e testada — cliente de LLM próprio, controller puro TypeScript, eventos de streaming tipados.", "Every layer hand-built and tested — a first-party LLM client, an isolated TypeScript controller, typed streaming events.", "Cada capa construida a mano y probada — cliente LLM propio, controller aislado en TypeScript, eventos de streaming tipados.");
+T(".feat b", "Streaming SSE end-to-end", "Streaming SSE end-to-end", "End-to-end SSE streaming", "Streaming SSE de extremo a extremo");
+TW(".feat p", "token a token", "token a token até o browser, com AbortController propagado — cancelar no cliente encerra o request no provider.", "token-by-token to the browser, with a propagated AbortController — canceling on the client kills the request at the provider.", "token a token hasta el browser, con AbortController propagado — cancelar en el cliente corta el request en el provider.");
+T(".feat b", "Tool-calling visível", "Tool-calling visível", "Visible tool-calling", "Llamadas a tools visibles");
+TW(".feat p", "Loop agêntico", "Loop agêntico próprio (max 5 iterações): request → card com args → resultado → continuação, tudo renderizado na UI.", "A hand-rolled agentic loop (max 5 iterations): request → args card → result → continuation, all rendered in the UI.", "Bucle agéntico propio (máx 5 iteraciones): request → card con args → resultado → continuación, todo renderizado en la UI.");
+T(".feat b", "Observabilidade sem gateway", "Observabilidade sem gateway", "Observability, no gateway", "Observabilidad sin gateway");
+TW(".feat p", "TTFT", "TTFT, tokens in/out, latência e custo por conversa no header; traces completos no Langfuse.", "TTFT, tokens in/out, latency and cost per conversation in the header; full traces in Langfuse.", "TTFT, tokens in/out, latencia y coste por conversa en el header; traces completos en Langfuse.");
+T(".feat b", "Mensagens versionadas", "Mensagens versionadas", "Versioned messages", "Mensajes versionadas");
+TW(".feat p", "Editar mensagem antiga", "Editar mensagem antiga cria branch; alterne versões e regenere a partir de qualquer ponto da conversa.", "Editing an old message forks a branch; switch versions and regenerate from any point.", "Editar un mensaje antiguo crea una rama; cambia de versión y regenera desde cualquier punto.");
+T("#como-funciona h2", null, "Do zero à primeira resposta em 3 passos", "From zero to first answer in 3 steps", "De cero a la primera respuesta en 3 pasos");
+T("#como-funciona p.lead", null, "Autenticação OTP/OAuth, chave do Ollama configurada em um dialog de first login, e o playground abre pronto.", "OTP/OAuth auth, the Ollama key set up in a first-login dialog, and the playground opens ready to use.", "Autenticación OTP/OAuth, la clave de Ollama configurada en un dialog de first login, y el playground abre listo.");
+T("#como-funciona .step b", "Crie sua conta", "Crie sua conta", "Create your account", "Crea tu cuenta");
+TW("#como-funciona .step p", "Email + código", "Email + código OTP ou Google em um clique. Signup, recuperação de senha e sessão persistida.", "Email + OTP code or one-click Google. Signup, password recovery and a persisted session.", "Email + código OTP o Google en un clic. Signup, recuperación de contraseña y sesión persistida.");
+T("#como-funciona .step b", "Conecte o Ollama Cloud", "Conecte o Ollama Cloud", "Connect Ollama Cloud", "Conecta Ollama Cloud");
+TW("#como-funciona .step p", "Cole a API key", "Cole a API key do ollama.com em Configurações → IA. A key trafega cifrada e nunca aparece em logs.", "Paste the ollama.com API key under Settings → AI. The key travels encrypted and never hits logs.", "Pega la API key de ollama.com en Configuración → IA. Va cifrada y nunca aparece en logs.");
+T("#como-funciona .step:nth-child(3) b", "Converse", "Converse", "Start chatting", "Conversa");
+TW("#como-funciona .step:nth-child(3) p", "Escolha o modelo", "Escolha o modelo, ajuste temperature/top_p/num_ctx e acompanhe cada token, tool call e centavo.", "Pick a model, tune temperature/top_p/num_ctx, and watch every token, tool call and cent.", "Elige el modelo, ajusta temperature/top_p/num_ctx y sigue cada token, tool call y centavo.");
+T(".final h2", null, "Seu playground, seus modelos, seu custo.", "Your playground, your models, your cost.", "Tu playground, tus modelos, tu coste.");
+T(".final p", null, "Protótipo navegável — entre e teste os fluxos completos de auth, chat e configuração.", "A navigable prototype — sign in and test the full auth, chat and setup flows.", "Prototipo navegable — entra y prueba los flujos completos de auth, chat y configuración.");
+TW("footer span", "protótipo de portfólio", "Kagashi · protótipo de portfólio", "Kagashi · portfolio prototype", "Kagashi · prototipo de portfolio");
+T(".final .cta .btn-primary", "Criar conta", "Criar conta", "Sign up", "Crear cuenta");
+T(".final .cta .btn:not(.btn-primary)", "Entrar", "Entrar", "Sign in", "Entrar");
+T("footer a", "Recursos", "Recursos", "Features", "Recursos");
+T("footer a", "Como funciona", "Como funciona", "How it works", "Cómo funciona");
+
+function txNodes(el) {
+  const out = [];
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = w.nextNode())) out.push(n);
+  return out;
+}
+function applyLang() {
+  document.documentElement.lang = LANGS[LANG];
+  for (const e of E) {
+    document.querySelectorAll(e.sel).forEach(el => {
+      if (e.old == null) { el.textContent = e.t[LANG]; return; }
+      for (const n of txNodes(el)) {
+        const s = n.textContent.replace(/\s+/g, " ").trim();
+        var o = String(e.old).replace(/\s+/g, " ").trim();
+        if (s === o || (e.startsWith && s.includes(o))) n.textContent = e.t[LANG];
+      }
+    });
+  }
+  for (const a of PH) document.querySelectorAll(a.sel).forEach(el => el.setAttribute(a.attr, a.t[LANG]));
+  const hl = document.querySelector("#h1 .hl");
+  if (hl) hl.dataset.kin = hl.textContent;
+}
+const langsel = document.getElementById("langsel");
+langsel.value = String(LANG);
+langsel.addEventListener("change", () => {
+  LANG = parseInt(langsel.value, 10) || 0;
+  try { localStorage.setItem("chat-lang", String(LANG)); } catch (e) {}
+  applyLang();
+});
+applyLang();
+</script>
+</body>
