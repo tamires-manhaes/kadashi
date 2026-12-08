@@ -2,29 +2,39 @@ import { getRedirectTarget } from "@/lib/redirect";
 
 const REDIRECT_DELAY_SECONDS = 0;
 
+/** Copy derived from docs/prototype/landing.html. */
 export default function LandingPage() {
   const target = getRedirectTarget(process.env["NEXT_PUBLIC_LP_REDIRECT_URL"]);
 
   return (
     <div>
-      {/* redirect estático (funciona pós `next build` com output: export) */}
+      {/* static redirect (works after `next build` with output: "export") */}
       <meta httpEquiv="refresh" content={`${REDIRECT_DELAY_SECONDS};url=${target}`} />
 
       <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-8 text-center">
-        <h1 className="text-4xl font-bold tracking-tight">Kagashi</h1>
+        <div className="border border-neutral-700 rounded-full px-3 py-1 text-xs text-neutral-400">
+          self-hosted · Ollama Cloud · open source, in my portfolio
+        </div>
+        <h1 className="text-4xl font-bold tracking-tight">
+          Talk to your models.{" "}
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-amber-400 to-green-400">
+            See what they think.
+          </span>
+        </h1>
         <p className="max-w-md text-neutral-400">
-          Chat com LLM self-hosted — streaming completo, tool-calling
-          visível e observabilidade de ponta a ponta.
+          A chat stack, not just API consumption — token-by-token SSE
+          streaming, visible tool-calling, and zero hidden costs.
         </p>
         <a
           href={target}
-          className="rounded-md bg-blue-600 px-5 py-2.5 text-sm font-medium hover:bg-blue-500"
+          className="rounded-md bg-neutral-50 text-neutral-900 px-5 py-2.5 text-sm font-semibold hover:bg-neutral-200"
         >
-          Abrir o app →
+          Enter the app →
         </a>
+        <span className="text-xs text-neutral-600">redirecting…</span>
       </main>
 
-      {/* fallback p/ navegadores sem meta refresh */}
+      {/* fallback for browsers without meta refresh */}
       <script
         dangerouslySetInnerHTML={{
           __html: `setTimeout(function(){window.location.replace(${JSON.stringify(target)})},50)`,

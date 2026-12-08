@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Kagashi",
   description:
-    "Chat com LLM self-hosted — controlando todo o streaming, tool-calling e observabilidade.",
+    "Talk to your models. See what they think. — a self-hosted LLM chat playground with visible tool-calling and zero black boxes.",
 };
 
 export default function RootLayout({
@@ -13,7 +13,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR">
+    <html lang="en">
       <body className="antialiased bg-neutral-950 text-neutral-50">
         {children}
       </body>
