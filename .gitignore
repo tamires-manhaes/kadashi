@@ -21,6 +21,9 @@ tsconfig.tsbuildinfo
 # coverage
 coverage/
 
+# prisma v7 — client gerado em src/generated (output obrigatório no schema)
+apps/api/src/generated/
+
 # os / editor
 .DS_Store
 .idea/
