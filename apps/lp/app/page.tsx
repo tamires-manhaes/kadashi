@@ -17,17 +17,18 @@ export default function LandingPage() {
         </div>
         <h1 className="text-4xl font-bold tracking-tight">
           Talk to your models.{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-amber-400 to-green-400">
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F9DA80] via-[#E8B34E] to-[#E14B58]">
             See what they think.
           </span>
         </h1>
+        {/* palette: assets/icons/kagashi-icon.svg — gold kagami + carmine lacquer + ink */}
         <p className="max-w-md text-neutral-400">
           A chat stack, not just API consumption — token-by-token SSE
           streaming, visible tool-calling, and zero hidden costs.
         </p>
         <a
           href={target}
-          className="rounded-md bg-neutral-50 text-neutral-900 px-5 py-2.5 text-sm font-semibold hover:bg-neutral-200"
+          className="rounded-md bg-[#E8B34E] text-[#241410] px-5 py-2.5 text-sm font-semibold hover:bg-[#F9DA80]"
         >
           Enter the app →
         </a>

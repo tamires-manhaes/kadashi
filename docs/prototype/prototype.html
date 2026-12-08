@@ -1,14 +1,18 @@
 <title>Kagashi</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<!-- Direção: shadcn/ui (zinc neutro, 1px borders, radius 8px, Inter). Dark-first. -->
+<link rel="icon" type="image/png" sizes="64x64" href="../../assets/icons/icon-64.png">
+<link rel="icon" type="image/svg+xml" href="../../assets/icons/kagashi-icon.svg">
+<!-- Direção: shadcn/ui (zinc neutro, 1px borders, radius 8px, Inter). Dark-first. Brand accent = paleta do ícone (dourado/laca). -->
 <style>
 :root {
   --bg: #fafafa; --surface: #ffffff; --sidebar: #fcfcfc;
   --fg: #18181b; --muted-fg: #71717a; --faint-fg: #a1a1aa;
-  --border: #e4e4e7; --muted: #f4f4f5; --accent: #18181b; --accent-fg: #fafafa;
-  --ring: #a1a1aa; --radius: 8px;
+  --border: #e4e4e7; --muted: #f4f4f5;
+  /* brand = paleta do ícone (assets/icons/kagashi-icon.svg): laca carmim + kagami dourado + tinta */
+  --accent: #E8B34E; --accent-fg: #241410;
+  --ring: #C6882A; --radius: 8px;
   --green-fg: #166534; --green-bg: #dcfce7;
-  --amber-fg: #92400e; --amber-bg: #fef3c7;
+  --amber-fg: #8A6414; --amber-bg: #FAEFD3;
   --code-bg: #18181b; --code-fg: #e4e4e7;
   color-scheme: light;
 }
@@ -16,10 +20,10 @@
   :root:not([data-theme="light"]) {
     --bg: #09090b; --surface: #101012; --sidebar: #0c0c0e;
     --fg: #fafafa; --muted-fg: #a1a1aa; --faint-fg: #71717a;
-    --border: #27272a; --muted: #1c1c1f; --accent: #fafafa; --accent-fg: #18181b;
-    --ring: #52525b;
+    --border: #27272a; --muted: #1c1c1f; --accent: #E8B34E; --accent-fg: #241410;
+    --ring: #C6882A;
     --green-fg: #86efac; --green-bg: #052e16;
-    --amber-fg: #fcd34d; --amber-bg: #451a03;
+    --amber-fg: #F9DA80; --amber-bg: #3A2508;
     --code-bg: #18181b; --code-fg: #e4e4e7;
     color-scheme: dark;
   }
@@ -27,10 +31,10 @@
 :root[data-theme="dark"] {
   --bg: #09090b; --surface: #101012; --sidebar: #0c0c0e;
   --fg: #fafafa; --muted-fg: #a1a1aa; --faint-fg: #71717a;
-  --border: #27272a; --muted: #1c1c1f; --accent: #fafafa; --accent-fg: #18181b;
-  --ring: #52525b;
+  --border: #27272a; --muted: #1c1c1f; --accent: #E8B34E; --accent-fg: #241410;
+  --ring: #C6882A;
   --green-fg: #86efac; --green-bg: #052e16;
-  --amber-fg: #fcd34d; --amber-bg: #451a03;
+  --amber-fg: #F9DA80; --amber-bg: #3A2508;
   --code-bg: #18181b; --code-fg: #e4e4e7;
   color-scheme: dark;
 }
@@ -62,8 +66,7 @@ button { cursor: pointer; }
 .brand { display: flex; align-items: center; gap: 8px; padding: 6px 8px; flex: 1; min-width: 0; }
 .brand-badge {
   width: 26px; height: 26px; border-radius: var(--radius); flex: none;
-  background: var(--accent); color: var(--accent-fg);
-  display: grid; place-items: center; font-weight: 650; font-size: 13px;
+  display: grid; place-items: center; object-fit: cover; padding: 0;
 }
 .brand b { font-weight: 600; font-size: 13.5px; letter-spacing: -0.01em; }
 .icon-btn {
@@ -546,7 +549,7 @@ setupTheme();
   <aside class="sidebar">
     <div class="side-top">
       <div class="brand">
-        <span class="brand-badge">K</span>
+        <img class="brand-badge" src="../../assets/icons/kagashi-icon.svg" alt="Kagashi" width="26" height="26">
         <b>Kagashi</b>
       </div>
       <button class="icon-btn" aria-label="Nova conversa" title="Nova conversa">
@@ -788,7 +791,7 @@ setupTheme();
 <!-- ======== #signin ======== -->
 <section id="v-signin" class="view auth" hidden>
   <div class="auth-card">
-    <div class="auth-brand"><span class="brand-badge">K</span><b>Kagashi</b></div>
+    <div class="auth-brand"><img class="brand-badge" src="../../assets/icons/kagashi-icon.svg" alt="Kagashi" width="26" height="26"><b>Kagashi</b></div>
     <p class="auth-kicker">Playground de LLM self-hosted — entre para continuar</p>
 
     <div class="fld" id="si-email-step">
@@ -840,7 +843,7 @@ setupTheme();
 <section id="v-signup" class="view auth" hidden>
   <div class="auth-card">
     <button class="backlink" onclick="location.hash='#signin'"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m7-7-7 7 7 7"/></svg>Voltar ao login</button>
-    <div class="auth-brand" style="margin-top:8px"><span class="brand-badge">K</span><b>Criar conta</b></div>
+    <div class="auth-brand" style="margin-top:8px"><img class="brand-badge" src="../../assets/icons/kagashi-icon.svg" alt="Kagashi" width="26" height="26"><b>Criar conta</b></div>
     <p class="auth-kicker" style="margin-top:6px">Leva um minuto — depois você entra direto.</p>
 
     <div id="su-1">
@@ -989,7 +992,7 @@ function suSkip() { document.getElementById("d-firstlogin").hidden = true; }
 <section id="v-recover" class="view auth" hidden>
   <div class="auth-card">
     <button class="backlink" onclick="location.hash='#signin'"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m7-7-7 7 7 7"/></svg>Voltar ao login</button>
-    <div class="auth-brand" style="margin-top:8px"><span class="brand-badge">K</span><b>Recuperar conta</b></div>
+    <div class="auth-brand" style="margin-top:8px"><img class="brand-badge" src="../../assets/icons/kagashi-icon.svg" alt="Kagashi" width="26" height="26"><b>Recuperar conta</b></div>
     <p class="h2" style="font-size:15px;font-weight:600;text-align:center;margin:8px 0 0">Esqueceu a senha?</p>
     <p class="auth-kicker" style="margin-top:6px">Informe o email da conta — enviaremos um código de recuperação.</p>
 
@@ -1033,7 +1036,7 @@ function suSkip() { document.getElementById("d-firstlogin").hidden = true; }
 <!-- ======== #reset ======== -->
 <section id="v-reset" class="view auth" hidden>
   <div class="auth-card">
-    <div class="auth-brand"><span class="brand-badge">K</span><b>Nova senha</b></div>
+    <div class="auth-brand"><img class="brand-badge" src="../../assets/icons/kagashi-icon.svg" alt="Kagashi" width="26" height="26"><b>Nova senha</b></div>
     <p class="auth-kicker">Código validado. Defina a nova senha da conta.</p>
     <div class="fld">
       <label for="rs1">Nova senha</label>
