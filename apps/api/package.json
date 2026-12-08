@@ -8,6 +8,7 @@
     "dev": "dotenv -e ../../.env -- tsx watch src/server.ts",
     "build": "prisma generate && tsc --noEmit",
     "start": "tsx src/server.ts",
+    "postinstall": "prisma generate",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",
